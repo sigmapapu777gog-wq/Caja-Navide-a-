@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caja Navideña — Un regalo especial para vos</title>
+  <meta name="theme-color" content="#0d1b26" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Caja Navideña" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Great Vibes / Playfair Display / Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* Configuración base y fuentes */
+    :root {
+      --font-script: 'Great Vibes', cursive;
+      --font-serif: 'Playfair Display', serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: radial-gradient(ellipse at top, #1b3142 0%, #0d1b26 55%, #070f16 100%);
+      color: #f8fafc;
+      transition: background 0.6s ease;
+    }
+
+    /* Temas de ambiente / fondo */
+    body.bg-night {
+      background: radial-gradient(ellipse at top, #1b3142 0%, #0d1b26 55%, #070f16 100%);
+    }
+    body.bg-fireplace {
+      background: radial-gradient(ellipse at top, #5c2020 0%, #2d1111 55%, #160707 100%);
+    }
+    body.bg-gold {
+      background: radial-gradient(ellipse at top, #362e14 0%, #17140d 55%, #0a0906 100%);
+    }
+
+    .font-script { font-family: var(--font-script); }
+    .font-serif-festive { font-family: var(--font-serif); }
+
+    /* Canvas de nieve y confeti */
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 1; }
+    #confetti-canvas { z-index: 40; }
+
+    /* Estrellas titilando en el fondo */
+    .star {
+      position: fixed;
+      background: #fff9db;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      animation: twinkle var(--duration, 3s) ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Tarjeta de cristal (Glassmorphism) para el modo creador */
+    .glass-card {
+      background: rgba(15, 29, 41, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 223, 148, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* ========================================
+       ESTILOS 3D DE LA CAJA DE REGALO
+       ======================================== */
+    .gift-stage {
+      perspective: 1200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .gift-box-wrapper {
+      position: relative;
+      width: 210px;
+      height: 200px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      animation: floatBox 3.4s ease-in-out infinite;
+      transition: transform 0.25s ease;
+    }
+
+    .gift-box-wrapper:hover {
+      transform: scale(1.04);
+    }
+
+    .gift-box-wrapper.shaking {
+      animation: shakeBox 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .gift-box-wrapper.shaking-light {
+      animation: shakeLight 0.4s ease both;
+    }
+
+    .gift-box-wrapper.shaking-hard {
+      animation: shakeHard 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .gift-box-wrapper.opened {
+      animation: none;
+      cursor: default;
+    }
+
+    @keyframes floatBox {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes shakeLight {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-4deg) scale(1.03); }
+      50% { transform: rotate(4deg) scale(1.04); }
+      75% { transform: rotate(-2deg) scale(1.02); }
+    }
+
+    @keyframes shakeHard {
+      0% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-9deg) scale(1.07); }
+      30% { transform: rotate(9deg) scale(1.09); }
+      45% { transform: rotate(-8deg) scale(1.08); }
+      60% { transform: rotate(8deg) scale(1.09); }
+      75% { transform: rotate(-5deg) scale(1.05); }
+      90% { transform: rotate(4deg) scale(1.02); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    @keyframes shakeBox {
+      0% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-6deg) scale(1.04); }
+      30% { transform: rotate(6deg) scale(1.06); }
+      45% { transform: rotate(-5deg) scale(1.05); }
+      60% { transform: rotate(5deg) scale(1.06); }
+      75% { transform: rotate(-3deg) scale(1.03); }
+      90% { transform: rotate(2deg) scale(1.01); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    /* Resplandor detrás de la caja */
+    .box-glow {
+      position: absolute;
+      inset: -30px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow-color, rgba(251, 191, 36, 0.38)) 0%, rgba(251, 191, 36, 0) 70%);
+      filter: blur(12px);
+      z-index: -1;
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    /* Cuerpo de la caja */
+    .box-body {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 184px;
+      height: 142px;
+      border-radius: 8px 8px 14px 14px;
+      background: linear-gradient(135deg, var(--box-light) 0%, var(--box-main) 50%, var(--box-dark) 100%);
+      box-shadow:
+        0 24px 40px rgba(0, 0, 0, 0.55),
+        inset -14px 0 24px rgba(0, 0, 0, 0.25),
+        inset 10px 0 18px rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    /* Sombra interior superior cuando se abre */
+    .box-body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.35), transparent);
+      z-index: 2;
+    }
+
+    /* Cinta vertical en el cuerpo */
+    .ribbon-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      background: linear-gradient(90deg, var(--ribbon-dark) 0%, var(--ribbon-light) 35%, var(--ribbon-main) 70%, var(--ribbon-dark) 100%);
+      box-shadow: 0 0 10px rgba(0,0,0,0.22);
+    }
+
+    /* Cinta horizontal decorativa */
+    .ribbon-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 52%;
+      transform: translateY(-50%);
+      height: 26px;
+      background: linear-gradient(180deg, var(--ribbon-dark) 0%, var(--ribbon-light) 40%, var(--ribbon-main) 75%, var(--ribbon-dark) 100%);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+    }
+
+    /* Tapa de la caja */
+    .box-lid {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 204px;
+      height: 44px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--box-light) 0%, var(--box-main) 55%, var(--box-dark) 100%);
+      box-shadow:
+        0 10px 18px rgba(0, 0, 0, 0.35),
+        inset 0 2px 4px rgba(255, 255, 255, 0.25),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.2);
+      z-index: 5;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+
+    .box-lid-ribbon {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      background: linear-gradient(90deg, var(--ribbon-dark) 0%, var(--ribbon-light) 35%, var(--ribbon-main) 70%, var(--ribbon-dark) 100%);
+    }
+
+    /* Animación al abrir la tapa */
+    .gift-box-wrapper.opened .box-lid {
+      transform: translateX(-50%) translateY(-190px) rotate(-28deg) scale(0.85);
+      opacity: 0;
+    }
+
+    .gift-box-wrapper.opened .box-body {
+      opacity: 0.35;
+      transform: translateX(-50%) scale(0.92) translateY(16px);
+      transition: all 0.7s ease;
+    }
+
+    /* Moño / Lazo superior */
+    .box-bow {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 40px;
+      z-index: 6;
+    }
+
+    .bow-loop {
+      position: absolute;
+      bottom: 2px;
+      width: 50px;
+      height: 36px;
+      border: 9px solid var(--ribbon-main);
+      border-radius: 50% 50% 10% 50%;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.25), 0 4px 10px rgba(0,0,0,0.25);
+    }
+
+    .bow-loop.left {
+      left: 4px;
+      transform: rotate(-18deg);
+      border-color: var(--ribbon-light) var(--ribbon-main) var(--ribbon-dark) var(--ribbon-main);
+    }
+
+    .bow-loop.right {
+      right: 4px;
+      transform: scaleX(-1) rotate(-18deg);
+      border-color: var(--ribbon-light) var(--ribbon-main) var(--ribbon-dark) var(--ribbon-main);
+    }
+
+    .bow-knot {
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 22px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--ribbon-light), var(--ribbon-main), var(--ribbon-dark));
+      box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+    }
+
+    /* Temas de color para la caja */
+    .theme-red {
+      --box-light: #dc2626;
+      --box-main: #b91c1c;
+      --box-dark: #7f1d1d;
+      --ribbon-light: #fef08a;
+      --ribbon-main: #eab308;
+      --ribbon-dark: #a16207;
+      --glow-color: rgba(239, 68, 68, 0.45);
+    }
+    .theme-green {
+      --box-light: #10b981;
+      --box-main: #047857;
+      --box-dark: #064e3b;
+      --ribbon-light: #fef08a;
+      --ribbon-main: #f59e0b;
+      --ribbon-dark: #b45309;
+      --glow-color: rgba(16, 185, 129, 0.42);
+    }
+    .theme-blue {
+      --box-light: #3b82f6;
+      --box-main: #1d4ed8;
+      --box-dark: #1e3a8a;
+      --ribbon-light: #f1f5f9;
+      --ribbon-main: #cbd5e1;
+      --ribbon-dark: #64748b;
+      --glow-color: rgba(59, 130, 246, 0.45);
+    }
+    .theme-gold {
+      --box-light: #facc15;
+      --box-main: #ca8a04;
+      --box-dark: #854d0e;
+      --ribbon-light: #f87171;
+      --ribbon-main: #dc2626;
+      --ribbon-dark: #991b1b;
+      --glow-color: rgba(250, 204, 21, 0.45);
+    }
+
+    /* Tarjeta de pergamino / nota que sale de la caja */
+    .note-card {
+      background: linear-gradient(160deg, #fffdf7 0%, #fef5e2 65%, #f9ebd0 100%);
+      color: #2c1e16;
+      border: 2px solid #e6c68a;
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.6),
+        inset 0 0 0 6px rgba(255, 253, 247, 0.9),
+        inset 0 0 0 7px rgba(212, 169, 89, 0.4);
+      transform: translateY(40px) scale(0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .note-card.visible {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Botón de sonido flotante */
+    .audio-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 50;
+    }
+
+    /* Pulso suave en texto de invitación */
+    .tap-hint {
+      animation: softPulse 2s ease-in-out infinite;
+    }
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.75; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    /* Marco tipo Polaroid para la foto dentro de la nota */
+    .polaroid-frame {
+      background: #ffffff;
+      padding: 10px 10px 26px 10px;
+      border-radius: 6px;
+      box-shadow: 0 12px 28px rgba(44, 30, 22, 0.22), 0 2px 6px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(212, 169, 89, 0.35);
+      transform: rotate(-1.5deg);
+      transition: transform 0.3s ease;
+    }
+    .polaroid-frame:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+
+    /* Interruptor (toggle) festivo */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #f59e0b;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #d97706;
+    }
+
+    /* Estados activos / seleccionados para los botones de opciones */
+    .music-option,
+    .theme-option,
+    .color-option {
+      transition: all 0.2s ease;
+    }
+
+    .music-option.active,
+    .music-option.selected,
+    .theme-option.active,
+    .theme-option.selected,
+    .color-option.active,
+    .color-option.selected {
+      border-color: #fbbf24 !important;
+      color: #ffffff !important;
+      transform: scale(1.03);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35), 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .music-option.active,
+    .music-option.selected {
+      background-color: rgba(245, 158, 11, 0.26) !important;
+    }
+
+    .theme-option[data-theme="night"].active,
+    .theme-option[data-theme="night"].selected {
+      background-color: rgba(12, 74, 110, 0.68) !important;
+    }
+    .theme-option[data-theme="fireplace"].active,
+    .theme-option[data-theme="fireplace"].selected {
+      background-color: rgba(127, 29, 29, 0.7) !important;
+    }
+    .theme-option[data-theme="gold"].active,
+    .theme-option[data-theme="gold"].selected {
+      background-color: rgba(120, 53, 15, 0.7) !important;
+    }
+
+    .color-option[data-color="red"].active,
+    .color-option[data-color="red"].selected {
+      background-color: rgba(127, 29, 29, 0.65) !important;
+    }
+    .color-option[data-color="green"].active,
+    .color-option[data-color="green"].selected {
+      background-color: rgba(6, 78, 59, 0.65) !important;
+    }
+    .color-option[data-color="blue"].active,
+    .color-option[data-color="blue"].selected {
+      background-color: rgba(30, 58, 138, 0.65) !important;
+    }
+    .color-option[data-color="gold"].active,
+    .color-option[data-color="gold"].selected {
+      background-color: rgba(120, 53, 15, 0.65) !important;
+    }
+
+    /* Marca de agua sutil en la esquina inferior derecha */
+    .watermark {
+      position: fixed;
+      bottom: 12px;
+      right: 14px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      z-index: 9999;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+  <!-- Estrellas de fondo (inyectadas por JS) -->
+  <div id="stars-layer"></div>
+
+  <!-- Canvas para la nieve -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Canvas para el confeti al abrir la caja -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Botón de sonido -->
+  <button
+    id="audio-toggle-btn"
+    type="button"
+    title="Activar / Desactivar sonido"
+    class="audio-toggle flex items-center gap-2 px-3 py-2 rounded-full bg-slate-900/60 border border-amber-200/30 text-amber-100 text-xs font-medium backdrop-blur-md hover:bg-slate-800/80 transition cursor-pointer"
+  >
+    <span id="audio-icon" class="text-sm">🔔</span>
+    <span id="audio-label" class="hidden sm:inline">Sonido: ON</span>
+  </button>
+
+  <!-- Contenedor principal -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-10 sm:py-12 w-full">
+
+    <!-- =====================================
+         MODO 1: CREADOR DE REGALO
+         ===================================== -->
+    <section id="creator-view" class="w-full max-w-lg mx-auto">
+      <div class="text-center mb-6">
+        <p class="text-amber-300/90 text-xs uppercase tracking-[0.25em] font-semibold mb-2">
+          ✦ Especial de Navidad ✦
+        </p>
+        <h1 class="font-script text-5xl sm:text-6xl text-amber-100 drop-shadow-[0_4px_12px_rgba(251,191,36,0.3)] leading-tight">
+          Caja Navideña
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-md mx-auto">
+          Escribí un mensaje especial, elegí el color de la caja y compartí el enlace mágico por WhatsApp.
+        </p>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <form id="gift-form" class="space-y-5">
+          <!-- De parte de -->
+          <div>
+            <label for="sender-input" class="block text-amber-200 text-sm font-medium mb-1.5">
+              De parte de: <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="sender-input"
+              type="text"
+              required
+              maxlength="60"
+              placeholder="Ej: Lucas, Tu familia, Santa..."
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-amber-200/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400/70 transition"
+            />
+          </div>
+
+          <!-- Para (opcional) -->
+          <div>
+            <label for="receiver-input" class="block text-amber-200 text-sm font-medium mb-1.5">
+              Para: <span class="text-slate-400 font-normal text-xs">(opcional)</span>
+            </label>
+            <input
+              id="receiver-input"
+              type="text"
+              maxlength="60"
+              placeholder="Ej: Sofi, Mamá, Mi mejor amigo..."
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-amber-200/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400/70 transition"
+            />
+          </div>
+
+          <!-- Mensaje especial -->
+          <div>
+            <label for="message-input" class="block text-amber-200 text-sm font-medium mb-1.5">
+              Tu mensaje especial: <span class="text-rose-400">*</span>
+            </label>
+            <textarea
+              id="message-input"
+              required
+              rows="4"
+              maxlength="600"
+              placeholder="¡Feliz Navidad! Gracias por compartir tantos momentos lindos este año..."
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-amber-200/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400/70 transition resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Opción para agregar foto o imagen -->
+          <div class="p-4 rounded-2xl bg-slate-900/50 border border-amber-200/15 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-amber-200 text-sm font-medium flex items-center gap-1.5">
+                <span>📸</span> Foto o imagen <span class="text-slate-400 font-normal text-xs">(opcional)</span>
+              </span>
+              <div class="flex bg-slate-950/70 rounded-lg p-0.5 border border-amber-200/15 text-xs">
+                <button
+                  type="button"
+                  id="tab-upload-btn"
+                  onclick="window.selectPhotoTab('upload')"
+                  class="px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-200 font-medium transition cursor-pointer"
+                >
+                  Subir
+                </button>
+                <button
+                  type="button"
+                  id="tab-url-btn"
+                  onclick="window.selectPhotoTab('url')"
+                  class="px-2.5 py-1 rounded-md text-slate-400 hover:text-amber-100 font-medium transition cursor-pointer"
+                >
+                  Pegar enlace
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel: Subir desde el dispositivo -->
+            <div id="photo-upload-panel" class="space-y-2">
+              <label
+                for="photo-file-input"
+                class="flex flex-col items-center justify-center w-full py-3.5 px-4 rounded-xl border border-dashed border-amber-300/35 bg-slate-950/40 hover:bg-slate-900/60 cursor-pointer transition text-center"
+              >
+                <span class="text-amber-200/90 text-xs font-medium">Tocá para elegir una foto del celular o PC</span>
+                <span class="text-slate-400 text-[11px] mt-0.5">Se comprime automáticamente para hacerla liviana</span>
+                <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+
+            <!-- Panel: Pegar URL -->
+            <div id="photo-url-panel" class="hidden space-y-2">
+              <input
+                id="photo-url-input"
+                type="url"
+                placeholder="https://ejemplo.com/tu-foto.jpg"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-amber-200/20 text-white text-xs sm:text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/70 transition"
+              />
+              <p class="text-[11px] text-slate-400">Recomendado: genera un enlace súper corto ideal para WhatsApp.</p>
+            </div>
+
+            <!-- Vista previa en miniatura -->
+            <div id="photo-preview-container" class="hidden flex items-center gap-3 pt-1">
+              <img
+                id="photo-preview-img"
+                src=""
+                alt="Vista previa"
+                class="w-16 h-16 object-cover rounded-lg border border-amber-200/40 shadow"
+              />
+              <div class="flex-1 min-w-0">
+                <p id="photo-preview-info" class="text-xs text-emerald-300 font-medium truncate">Foto lista para incluir</p>
+                <p class="text-[11px] text-slate-400">Aparecerá con marco Polaroid al abrir la caja.</p>
+              </div>
+              <button
+                type="button"
+                id="remove-photo-btn"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-xs font-medium transition cursor-pointer"
+              >
+                Quitar
+              </button>
+            </div>
+          </div>
+
+          <!-- Toggle melodía navideña suave -->
+          <div class="p-4 rounded-2xl bg-slate-900/50 border border-amber-200/15 space-y-2.5">
+            <span class="block text-amber-200 text-sm font-medium flex items-center gap-1.5">
+              <span>🎵</span> Melodía navideña suave:
+            </span>
+            <div id="music-group" class="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                data-music="silentnight"
+                onclick="window.selectMusic('silentnight', this)"
+                class="music-option active selected py-2 px-2 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-xs font-medium text-white cursor-pointer hover:scale-[1.02]"
+              >
+                Noche de Paz
+              </button>
+              <button
+                type="button"
+                data-music="jinglebells"
+                onclick="window.selectMusic('jinglebells', this)"
+                class="music-option py-2 px-2 rounded-xl border-2 border-transparent bg-slate-800/60 text-xs font-medium text-slate-200 cursor-pointer hover:scale-[1.02]"
+              >
+                Jingle Bells
+              </button>
+              <button
+                type="button"
+                data-music="none"
+                onclick="window.selectMusic('none', this)"
+                class="music-option py-2 px-2 rounded-xl border-2 border-transparent bg-slate-800/60 text-xs font-medium text-slate-200 cursor-pointer hover:scale-[1.02]"
+              >
+                Sin música
+              </button>
+            </div>
+          </div>
+
+          <!-- Selector de ambiente / fondo -->
+          <div>
+            <span class="block text-amber-200 text-sm font-medium mb-2.5">
+              Ambiente / fondo:
+            </span>
+            <div id="theme-group" class="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                data-theme="night"
+                onclick="window.selectTheme('night', this)"
+                class="theme-option active selected flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-amber-400 bg-sky-950/60 text-xs font-medium text-white cursor-pointer hover:scale-[1.02]"
+              >
+                <span>❄️</span> Noche nevada
+              </button>
+              <button
+                type="button"
+                data-theme="fireplace"
+                onclick="window.selectTheme('fireplace', this)"
+                class="theme-option flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-transparent bg-slate-800/60 text-xs font-medium text-slate-200 cursor-pointer hover:scale-[1.02]"
+              >
+                <span>🔥</span> Chimenea
+              </button>
+              <button
+                type="button"
+                data-theme="gold"
+                onclick="window.selectTheme('gold', this)"
+                class="theme-option flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border-2 border-transparent bg-slate-800/60 text-xs font-medium text-slate-200 cursor-pointer hover:scale-[1.02]"
+              >
+                <span>✨</span> Doradas
+              </button>
+            </div>
+          </div>
+
+          <!-- Selector de color -->
+          <div>
+            <span class="block text-amber-200 text-sm font-medium mb-2.5">
+              Color de la caja:
+            </span>
+            <div id="color-group" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button
+                type="button"
+                data-color="red"
+                onclick="window.selectBoxColor('red', this)"
+                class="color-option active selected flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-amber-400 bg-red-900/40 text-xs font-medium text-white cursor-pointer hover:scale-[1.02]"
+              >
+                <span class="w-4 h-4 rounded-full bg-gradient-to-br from-red-500 to-red-800 border border-yellow-300 shadow"></span>
+                Rojo Clásico
+              </button>
+              <button
+                type="button"
+                data-color="green"
+                onclick="window.selectBoxColor('green', this)"
+                class="color-option flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-transparent bg-slate-800/60 text-xs font-medium text-slate-200 cursor-pointer hover:scale-[1.02]"
+              >
+                <span class="w-4 h-4 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-800 border border-amber-300 shadow"></span>
+                Verde Esmeralda
+              </button>
+              <button
+                type="button"
+                data-color="blue"
+                onclick="window.selectBoxColor('blue', this)"
+                class="color-option flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-transparent bg-slate-800/60 text-xs font-medium text-slate-200 cursor-pointer hover:scale-[1.02]"
+              >
+                <span class="w-4 h-4 rounded-full bg-gradient-to-br from-blue-400 to-blue-800 border border-slate-200 shadow"></span>
+                Azul Real
+              </button>
+              <button
+                type="button"
+                data-color="gold"
+                onclick="window.selectBoxColor('gold', this)"
+                class="color-option flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-transparent bg-slate-800/60 text-xs font-medium text-slate-200 cursor-pointer hover:scale-[1.02]"
+              >
+                <span class="w-4 h-4 rounded-full bg-gradient-to-br from-yellow-300 to-amber-700 border border-red-400 shadow"></span>
+                Dorado
+              </button>
+            </div>
+          </div>
+
+          <!-- Botón generar enlace -->
+          <button
+            type="submit"
+            class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-bold text-base shadow-[0_10px_25px_rgba(245,158,11,0.35)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>✨</span>
+            <span>Generar enlace mágico</span>
+          </button>
+        </form>
+
+        <!-- Resultado del enlace generado -->
+        <div id="result-box" class="hidden mt-6 pt-6 border-t border-amber-200/20 space-y-4">
+          <div class="flex items-center gap-2 text-emerald-300 text-sm font-medium">
+            <span>🎄</span>
+            <span>¡Tu enlace mágico está listo para compartir!</span>
+          </div>
+
+          <!-- Aviso si la URL es muy larga por una foto subida -->
+          <div
+            id="url-length-warning"
+            class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-200 text-xs leading-relaxed"
+          >
+            ⚠️ <strong>Enlace extenso:</strong> Como incluiste una foto subida desde tu dispositivo, el enlace quedó largo. Si WhatsApp llegara a cortarlo, probá usando una foto más liviana o pegando el <strong>enlace (URL) directo</strong> de la imagen.
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input
+              id="share-url-input"
+              type="text"
+              readonly
+              class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950/80 border border-amber-200/25 text-amber-100 text-xs sm:text-sm focus:outline-none truncate"
+            />
+            <button
+              id="copy-btn"
+              type="button"
+              class="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition cursor-pointer active:scale-95"
+            >
+              Copiar enlace
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              id="preview-btn"
+              type="button"
+              class="py-3 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-amber-200/30 text-amber-100 font-semibold text-sm transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>🎁</span>
+              <span>Vista previa</span>
+            </button>
+            <a
+              id="whatsapp-btn"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="py-3 px-4 rounded-xl bg-[#25D366]/20 hover:bg-[#25D366]/30 border border-[#25D366]/50 text-[#86efac] font-semibold text-sm transition flex items-center justify-center gap-2"
+            >
+              <span>💬</span>
+              <span>Enviar por WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-slate-400 text-xs mt-5">
+        Todo el mensaje viaja seguro dentro del enlace. No guardamos datos en ningún servidor.
+      </p>
+    </section>
+
+    <!-- =====================================
+         MODO 2: RECEPTOR / APERTURA DE CAJA
+         ===================================== -->
+    <section id="receiver-view" class="hidden w-full max-w-lg mx-auto flex-col items-center justify-center">
+      <!-- Encabezado sutil -->
+      <div class="text-center mb-8 sm:mb-10">
+        <p id="receiver-subtitle" class="text-amber-300/90 text-xs uppercase tracking-[0.25em] font-semibold mb-2">
+          ✦ Tenés un regalo ✦
+        </p>
+        <h2 id="receiver-heading" class="font-script text-4xl sm:text-5xl text-amber-100 drop-shadow-[0_4px_12px_rgba(251,191,36,0.3)]">
+          ¡Feliz Navidad!
+        </h2>
+      </div>
+
+      <!-- Escenario 3D de la caja y la nota -->
+      <div class="gift-stage w-full min-h-[260px] flex flex-col items-center justify-center relative">
+        <!-- La caja animada -->
+        <div id="gift-box" class="gift-box-wrapper theme-red" role="button" tabindex="0" aria-label="Abrir caja de regalo">
+          <div class="box-glow"></div>
+
+          <!-- Tapa y moño -->
+          <div class="box-lid">
+            <div class="box-lid-ribbon"></div>
+            <div class="box-bow">
+              <div class="bow-loop left"></div>
+              <div class="bow-loop right"></div>
+              <div class="bow-knot"></div>
+            </div>
+          </div>
+
+          <!-- Cuerpo -->
+          <div class="box-body">
+            <div class="ribbon-h"></div>
+            <div class="ribbon-v"></div>
+          </div>
+        </div>
+
+        <!-- Texto de invitación -->
+        <p id="tap-instruction" class="tap-hint mt-8 text-amber-100/90 text-sm sm:text-base font-medium tracking-wide text-center">
+          👆 Toca la caja para abrir tu regalo
+        </p>
+
+        <!-- Tarjeta de pergamino / nota (aparece al abrir) -->
+        <div id="note-card" class="note-card absolute sm:relative w-full max-w-md rounded-2xl p-6 sm:p-8 mt-[-210px] sm:mt-[-220px] z-20">
+          <!-- Detalle superior decorativo -->
+          <div class="text-center text-amber-600/80 text-xl mb-3 select-none">
+            ✦ 🎄 ✦
+          </div>
+
+          <!-- Para: [Destinatario] -->
+          <p id="note-receiver" class="font-serif-festive italic text-amber-900/90 text-lg sm:text-xl mb-4 hidden">
+            Para: <span id="note-receiver-name" class="font-semibold not-italic"></span>
+          </p>
+
+          <!-- Foto Polaroid (si el regalo incluye imagen) -->
+          <div id="note-photo-wrapper" class="hidden mb-5 flex justify-center">
+            <div class="polaroid-frame max-w-[260px] w-full">
+              <img
+                id="note-photo-img"
+                src=""
+                alt="Recuerdo navideño"
+                class="w-full max-h-[260px] object-cover rounded-sm"
+                onerror="this.closest('#note-photo-wrapper').classList.add('hidden')"
+              />
+            </div>
+          </div>
+
+          <!-- Mensaje -->
+          <div
+            id="note-message"
+            class="text-[#2c1e16] text-base sm:text-lg leading-relaxed whitespace-pre-line font-normal min-h-[70px] my-2"
+          ></div>
+
+          <!-- Firma -->
+          <div class="mt-6 pt-4 border-t border-amber-800/20 text-right">
+            <p class="text-xs uppercase tracking-widest text-amber-900/70 mb-1">Con cariño,</p>
+            <p id="note-sender-name" class="font-script text-3xl sm:text-4xl text-red-800 leading-none"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de acción (aparecen cuando se abre la caja) -->
+      <div id="receiver-actions" class="hidden mt-8 flex-wrap items-center justify-center gap-3 z-30">
+        <button
+          id="save-image-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-full bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-300/40 text-white text-sm font-semibold backdrop-blur-md transition cursor-pointer flex items-center gap-2"
+        >
+          <span>💾</span>
+          <span>Guardar recuerdo</span>
+        </button>
+        <button
+          id="note-music-btn"
+          type="button"
+          class="hidden px-4 py-2.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/40 text-amber-100 text-sm font-medium backdrop-blur-md transition cursor-pointer flex items-center gap-2"
+        >
+          <span id="note-music-icon">🎵</span>
+          <span id="note-music-label">Pausar música</span>
+        </button>
+        <button
+          id="replay-btn"
+          type="button"
+          class="px-5 py-2.5 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-amber-200/30 text-amber-100 text-sm font-medium backdrop-blur-md transition cursor-pointer flex items-center gap-2"
+        >
+          <span>🔁</span>
+          <span>Volver a cerrar</span>
+        </button>
+        <button
+          id="create-own-btn"
+          type="button"
+          class="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 text-sm font-bold shadow-lg hover:brightness-110 transition cursor-pointer flex items-center gap-2"
+        >
+          <span>✨</span>
+          <span>Crear mi propia caja de regalo</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast de notificación (reemplazo elegante de alert) -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-slate-900/95 border border-amber-300/40 text-amber-100 text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300"
+  ></div>
+
+  <!-- Marca de agua -->
+  <div class="watermark">creada por Leonel Calivar- sigmapapu777gog</div>
+
+  <script>
+    /* ============================================================
+       CONFIGURACIÓN Y ESTADO
+       ============================================================ */
+    let selectedColor = 'red';
+    let selectedTheme = 'night';
+    let selectedMusic = 'silentnight';
+    let currentGiftData = null;
+    let isBoxOpened = false;
+    let tapCount = 0;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let selectedPhotoData = ''; // Base64 comprimido o URL directa
+    let selectedPhotoMode = 'upload'; // 'upload' | 'url'
+    let melodyTimers = [];
+    let isMelodyPlaying = false;
+
+    // Referencias del DOM
+    const creatorView = document.getElementById('creator-view');
+    const receiverView = document.getElementById('receiver-view');
+    const giftForm = document.getElementById('gift-form');
+    const senderInput = document.getElementById('sender-input');
+    const receiverInput = document.getElementById('receiver-input');
+    const messageInput = document.getElementById('message-input');
+    const themeOptions = document.querySelectorAll('.theme-option');
+    const musicOptions = document.querySelectorAll('.music-option');
+    const tabUploadBtn = document.getElementById('tab-upload-btn');
+    const tabUrlBtn = document.getElementById('tab-url-btn');
+    const photoUploadPanel = document.getElementById('photo-upload-panel');
+    const photoUrlPanel = document.getElementById('photo-url-panel');
+    const photoFileInput = document.getElementById('photo-file-input');
+    const photoUrlInput = document.getElementById('photo-url-input');
+    const photoPreviewContainer = document.getElementById('photo-preview-container');
+    const photoPreviewImg = document.getElementById('photo-preview-img');
+    const photoPreviewInfo = document.getElementById('photo-preview-info');
+    const removePhotoBtn = document.getElementById('remove-photo-btn');
+    const urlLengthWarning = document.getElementById('url-length-warning');
+    const colorOptions = document.querySelectorAll('.color-option');
+    const resultBox = document.getElementById('result-box');
+    const shareUrlInput = document.getElementById('share-url-input');
+    const copyBtn = document.getElementById('copy-btn');
+    const previewBtn = document.getElementById('preview-btn');
+    const whatsappBtn = document.getElementById('whatsapp-btn');
+
+    const giftBox = document.getElementById('gift-box');
+    const tapInstruction = document.getElementById('tap-instruction');
+    const noteCard = document.getElementById('note-card');
+    const noteReceiver = document.getElementById('note-receiver');
+    const noteReceiverName = document.getElementById('note-receiver-name');
+    const notePhotoWrapper = document.getElementById('note-photo-wrapper');
+    const notePhotoImg = document.getElementById('note-photo-img');
+    const noteMessage = document.getElementById('note-message');
+    const noteSenderName = document.getElementById('note-sender-name');
+    const receiverSubtitle = document.getElementById('receiver-subtitle');
+    const receiverHeading = document.getElementById('receiver-heading');
+    const receiverActions = document.getElementById('receiver-actions');
+    const saveImageBtn = document.getElementById('save-image-btn');
+    const noteMusicBtn = document.getElementById('note-music-btn');
+    const noteMusicIcon = document.getElementById('note-music-icon');
+    const noteMusicLabel = document.getElementById('note-music-label');
+    const replayBtn = document.getElementById('replay-btn');
+    const createOwnBtn = document.getElementById('create-own-btn');
+
+    const audioToggleBtn = document.getElementById('audio-toggle-btn');
+    const audioIcon = document.getElementById('audio-icon');
+    const audioLabel = document.getElementById('audio-label');
+    const toastEl = document.getElementById('toast');
+
+    /* ============================================================
+       CODIFICACIÓN BASE64 SEGURA PARA UNICODE / EMOJIS
+       ============================================================ */
+    function encodeGiftData(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeGiftData(encoded) {
+      try {
+        let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        const data = JSON.parse(jsonStr);
+        if (!data || !data.s || !data.m) return null;
+        return {
+          s: String(data.s).slice(0, 80),
+          r: data.r ? String(data.r).slice(0, 80) : '',
+          m: String(data.m).slice(0, 800),
+          c: ['red', 'green', 'blue', 'gold'].includes(data.c) ? data.c : 'red',
+          t: ['night', 'fireplace', 'gold'].includes(data.t) ? data.t : 'night',
+          p: data.p ? String(data.p) : '', // foto (Base64 o URL)
+          mu: ['silentnight', 'jinglebells', 'none'].includes(data.mu)
+            ? data.mu
+            : (data.mu === false ? 'none' : 'silentnight')
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /* ============================================================
+       TOAST (Reemplazo amigable de alert)
+       ============================================================ */
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'pointer-events-none');
+      toastEl.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100');
+        toastEl.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    /* ============================================================
+       AUDIO MÁGICO CON WEB AUDIO API (sin archivos externos)
+       ============================================================ */
+    audioToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      audioIcon.textContent = soundEnabled ? '🔔' : '🔕';
+      audioLabel.textContent = soundEnabled ? 'Sonido: ON' : 'Sonido: OFF';
+      if (!soundEnabled) {
+        stopMelody();
+        showToast('Sonido silenciado');
+      } else {
+        showToast('Sonido activado');
+        if (isBoxOpened && currentGiftData && currentGiftData.mu !== 'none') {
+          playMusicBoxMelody(currentGiftData.mu);
+        }
+      }
+    });
+
+    noteMusicBtn.addEventListener('click', () => {
+      if (isMelodyPlaying) {
+        stopMelody();
+      } else {
+        soundEnabled = true;
+        audioIcon.textContent = '🔔';
+        audioLabel.textContent = 'Sonido: ON';
+        playMusicBoxMelody(currentGiftData ? currentGiftData.mu : 'silentnight');
+      }
+    });
+
+    function updateMusicButtonUI() {
+      if (isMelodyPlaying) {
+        noteMusicIcon.textContent = '⏸️';
+        noteMusicLabel.textContent = 'Pausar música';
+      } else {
+        noteMusicIcon.textContent = '🎵';
+        noteMusicLabel.textContent = 'Reproducir música';
+      }
+    }
+
+    function stopMelody() {
+      melodyTimers.forEach(id => clearTimeout(id));
+      melodyTimers = [];
+      isMelodyPlaying = false;
+      updateMusicButtonUI();
+    }
+
+    function playCelestaNote(freq, startTime, duration, volume = 0.085) {
+      if (!audioCtx || !soundEnabled) return;
+      const osc = audioCtx.createOscillator();
+      const harmonic = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const hGain = audioCtx.createGain();
+
+      // Timbre dulce tipo cajita de música / celesta
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      harmonic.type = 'triangle';
+      harmonic.frequency.setValueAtTime(freq * 2, startTime);
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      hGain.gain.setValueAtTime(0.0001, startTime);
+      hGain.gain.exponentialRampToValueAtTime(volume * 0.25, startTime + 0.01);
+      hGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.55);
+
+      osc.connect(gain);
+      harmonic.connect(hGain);
+      gain.connect(audioCtx.destination);
+      hGain.connect(audioCtx.destination);
+
+      osc.start(startTime);
+      harmonic.start(startTime);
+      osc.stop(startTime + duration + 0.05);
+      harmonic.stop(startTime + duration + 0.05);
+    }
+
+    // Melodía suave en cajita de música ("Noche de Paz" o "Jingle Bells")
+    function playMusicBoxMelody(track = 'silentnight') {
+      if (!soundEnabled || track === 'none') return;
+      try {
+        stopMelody();
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        // [frecuencia Hz, duración en segundos]
+        const G4 = 392.00, A4 = 440.00, E4 = 329.63, C4 = 261.63, D4 = 293.66, F4 = 349.23;
+        const D5 = 587.33, B4 = 493.88, C5 = 523.25, E5 = 659.25, F5 = 698.46, G5 = 783.99;
+
+        const silentNightScore = [
+          // Noche de paz, noche de amor
+          [G4, 0.72], [A4, 0.24], [G4, 0.48], [E4, 1.35],
+          [G4, 0.72], [A4, 0.24], [G4, 0.48], [E4, 1.35],
+          // Todo duerme en derredor
+          [D5, 0.96], [D5, 0.48], [B4, 1.35],
+          [C5, 0.96], [C5, 0.48], [G4, 1.35],
+          // Entre los astros que esparcen su luz
+          [A4, 0.96], [A4, 0.48], [C5, 0.72], [B4, 0.24], [A4, 0.48],
+          [G4, 0.72], [A4, 0.24], [G4, 0.48], [E4, 1.35],
+          // Bella anunciando al niño Jesús
+          [A4, 0.96], [A4, 0.48], [C5, 0.72], [B4, 0.24], [A4, 0.48],
+          [G4, 0.72], [A4, 0.24], [G4, 0.48], [E4, 1.35],
+          // Brilla la estrella de paz
+          [D5, 0.96], [D5, 0.48], [F5, 0.72], [D5, 0.24], [B4, 0.48],
+          [C5, 1.4], [E5, 1.4],
+          [C5, 0.72], [G4, 0.24], [E4, 0.48],
+          [G4, 0.72], [F4, 0.24], [D4, 0.48], [C4, 1.8]
+        ];
+
+        const jingleBellsScore = [
+          // Jingle bells, jingle bells, jingle all the way
+          [E4, 0.28], [E4, 0.28], [E4, 0.56],
+          [E4, 0.28], [E4, 0.28], [E4, 0.56],
+          [E4, 0.28], [G4, 0.28], [C4, 0.42], [D4, 0.14], [E4, 1.05],
+          // Oh what fun it is to ride
+          [F4, 0.28], [F4, 0.28], [F4, 0.42], [F4, 0.14],
+          [F4, 0.28], [E4, 0.28], [E4, 0.28], [E4, 0.14], [E4, 0.14],
+          [E4, 0.28], [D4, 0.28], [D4, 0.28], [E4, 0.28], [D4, 0.56], [G4, 0.56],
+          // Repite el cierre alegre
+          [E4, 0.28], [E4, 0.28], [E4, 0.56],
+          [E4, 0.28], [E4, 0.28], [E4, 0.56],
+          [E4, 0.28], [G4, 0.28], [C4, 0.42], [D4, 0.14], [E4, 1.05],
+          [F4, 0.28], [F4, 0.28], [F4, 0.42], [F4, 0.14],
+          [F4, 0.28], [E4, 0.28], [E4, 0.28], [E4, 0.14], [E4, 0.14],
+          [G4, 0.28], [G4, 0.28], [F4, 0.28], [D4, 0.28], [C4, 1.4]
+        ];
+
+        const score = track === 'jinglebells' ? jingleBellsScore : silentNightScore;
+
+        isMelodyPlaying = true;
+        updateMusicButtonUI();
+
+        let elapsed = 0.25;
+        const startCtx = audioCtx.currentTime;
+
+        score.forEach(([freq, dur]) => {
+          const noteTime = startCtx + elapsed;
+          playCelestaNote(freq, noteTime, dur * 1.45, 0.085);
+          elapsed += dur;
+        });
+
+        const endTimer = setTimeout(() => {
+          isMelodyPlaying = false;
+          updateMusicButtonUI();
+        }, elapsed * 1000 + 400);
+        melodyTimers.push(endTimer);
+      } catch (e) {
+        isMelodyPlaying = false;
+        updateMusicButtonUI();
+      }
+    }
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        // Pequeña melodía navideña de campanitas (Do - Mi - Sol - Do alto)
+        const notes = [523.25, 659.25, 783.99, 1046.50, 987.77, 1046.50];
+        const times = [0, 0.11, 0.22, 0.34, 0.50, 0.62];
+
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + times[idx]);
+
+          gain.gain.setValueAtTime(0.001, now + times[idx]);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + times[idx] + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + times[idx] + 0.85);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + times[idx]);
+          osc.stop(now + times[idx] + 0.9);
+        });
+      } catch (e) {
+        // Si el navegador bloquea el audio, continuamos en silencio
+      }
+    }
+
+    /* ============================================================
+       LÓGICA DEL MODO CREADOR (Selectores a prueba de fallos)
+       ============================================================ */
+    function resetGroupButtons(groupEl) {
+      if (!groupEl) return;
+      const buttons = groupEl.querySelectorAll('button');
+      buttons.forEach(b => {
+        b.classList.remove(
+          'active',
+          'selected',
+          'border-amber-400',
+          'text-white',
+          'bg-amber-500/20',
+          'bg-sky-950/60',
+          'bg-red-950/60',
+          'bg-amber-950/60',
+          'bg-red-900/40',
+          'bg-emerald-900/40',
+          'bg-blue-900/40',
+          'bg-amber-900/40'
+        );
+        b.classList.add('border-transparent', 'bg-slate-800/60', 'text-slate-200');
+        b.style.borderColor = '';
+        b.style.boxShadow = '';
+        b.style.backgroundColor = '';
+      });
+    }
+
+    function highlightSelectedButton(btn, tintBg) {
+      if (!btn) return;
+      btn.classList.remove('border-transparent', 'bg-slate-800/60', 'text-slate-200');
+      btn.classList.add('active', 'selected', 'border-amber-400', 'text-white');
+      btn.style.borderColor = '#fbbf24';
+      btn.style.boxShadow = '0 0 0 2px rgba(251, 191, 36, 0.35), 0 8px 20px rgba(0, 0, 0, 0.3)';
+      if (tintBg) {
+        btn.style.backgroundColor = tintBg;
+      }
+    }
+
+    // Cambio entre pestañas Subir foto / Pegar URL
+    window.selectPhotoTab = function (mode) {
+      selectedPhotoMode = mode === 'url' ? 'url' : 'upload';
+      if (selectedPhotoMode === 'upload') {
+        tabUploadBtn.classList.add('bg-amber-500/20', 'text-amber-200');
+        tabUploadBtn.classList.remove('text-slate-400');
+        tabUrlBtn.classList.remove('bg-amber-500/20', 'text-amber-200');
+        tabUrlBtn.classList.add('text-slate-400');
+        photoUploadPanel.classList.remove('hidden');
+        photoUrlPanel.classList.add('hidden');
+      } else {
+        tabUrlBtn.classList.add('bg-amber-500/20', 'text-amber-200');
+        tabUrlBtn.classList.remove('text-slate-400');
+        tabUploadBtn.classList.remove('bg-amber-500/20', 'text-amber-200');
+        tabUploadBtn.classList.add('text-slate-400');
+        photoUrlPanel.classList.remove('hidden');
+        photoUploadPanel.classList.add('hidden');
+      }
+    };
+
+    // Selector global de música
+    window.selectMusic = function (musicValue, btnElement) {
+      selectedMusic = musicValue || 'silentnight';
+      const group = document.getElementById('music-group');
+      resetGroupButtons(group);
+      highlightSelectedButton(btnElement, 'rgba(245, 158, 11, 0.26)');
+    };
+
+    // Selector global de tema / ambiente
+    function applyBodyTheme(theme) {
+      document.body.classList.remove('bg-night', 'bg-fireplace', 'bg-gold');
+      document.body.classList.add(`bg-${theme || 'night'}`);
+    }
+
+    window.selectTheme = function (themeValue, btnElement) {
+      selectedTheme = themeValue || 'night';
+      applyBodyTheme(selectedTheme);
+      const group = document.getElementById('theme-group');
+      resetGroupButtons(group);
+      const themeColors = {
+        night: 'rgba(12, 74, 110, 0.68)',
+        fireplace: 'rgba(127, 29, 29, 0.7)',
+        gold: 'rgba(120, 53, 15, 0.7)'
+      };
+      highlightSelectedButton(btnElement, themeColors[selectedTheme] || themeColors.night);
+    };
+
+    // Selector global de color de la caja
+    window.selectBoxColor = function (colorValue, btnElement) {
+      selectedColor = colorValue || 'red';
+      const group = document.getElementById('color-group');
+      resetGroupButtons(group);
+      const boxColors = {
+        red: 'rgba(127, 29, 29, 0.65)',
+        green: 'rgba(6, 78, 59, 0.65)',
+        blue: 'rgba(30, 58, 138, 0.65)',
+        gold: 'rgba(120, 53, 15, 0.65)'
+      };
+      highlightSelectedButton(btnElement, boxColors[selectedColor] || boxColors.red);
+    };
+
+    // Comprimir imagen seleccionada usando canvas oculto
+    photoFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 480;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          selectedPhotoData = canvas.toDataURL('image/jpeg', 0.68);
+          photoPreviewImg.src = selectedPhotoData;
+          photoPreviewInfo.textContent = `Foto lista (${Math.round(selectedPhotoData.length / 1024)} KB aprox.)`;
+          photoPreviewContainer.classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    photoUrlInput.addEventListener('input', () => {
+      const url = photoUrlInput.value.trim();
+      if (url) {
+        photoPreviewImg.src = url;
+        photoPreviewInfo.textContent = 'Enlace de imagen listo';
+        photoPreviewContainer.classList.remove('hidden');
+      } else if (!selectedPhotoData) {
+        photoPreviewContainer.classList.add('hidden');
+      }
+    });
+
+    removePhotoBtn.addEventListener('click', () => {
+      selectedPhotoData = '';
+      photoFileInput.value = '';
+      photoUrlInput.value = '';
+      photoPreviewImg.src = '';
+      photoPreviewContainer.classList.add('hidden');
+    });
+
+    // Generar enlace mágico
+    giftForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sender = senderInput.value.trim();
+      const receiver = receiverInput.value.trim();
+      const message = messageInput.value.trim();
+      if (!sender || !message) return;
+
+      currentGiftData = {
+        s: sender,
+        r: receiver,
+        m: message,
+        c: selectedColor,
+        t: selectedTheme,
+        p: selectedPhotoMode === 'url' ? (photoUrlInput.value.trim() || selectedPhotoData) : selectedPhotoData,
+        mu: selectedMusic
+      };
+      const encoded = encodeGiftData(currentGiftData);
+      const baseUrl = window.location.href.split('#')[0];
+      const shareUrl = `${baseUrl}#gift=${encoded}`;
+
+      shareUrlInput.value = shareUrl;
+      const waText = encodeURIComponent(`🎁 ¡Te preparé una Caja Navideña especial! Tocá el enlace para abrirla:\n${shareUrl}`);
+      whatsappBtn.href = `https://wa.me/?text=${waText}`;
+
+      // Aviso si el enlace quedó muy largo (por ejemplo > 2500 caracteres)
+      if (shareUrl.length > 2500) {
+        urlLengthWarning.classList.remove('hidden');
+      } else {
+        urlLengthWarning.classList.add('hidden');
+      }
+
+      resultBox.classList.remove('hidden');
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast('✨ Enlace mágico generado');
+    });
+
+    // Copiar enlace usando execCommand para compatibilidad en iframes
+    copyBtn.addEventListener('click', () => {
+      const url = shareUrlInput.value;
+      if (!url) return;
+      shareUrlInput.select();
+      shareUrlInput.setSelectionRange(0, 99999);
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (err) {
+        copied = false;
+      }
+      if (!copied && navigator.clipboard) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      const original = copyBtn.textContent;
+      copyBtn.textContent = '¡Copiado! ✓';
+      copyBtn.classList.remove('bg-emerald-600');
+      copyBtn.classList.add('bg-amber-500', 'text-slate-950');
+      showToast('Enlace copiado al portapapeles');
+      setTimeout(() => {
+        copyBtn.textContent = original;
+        copyBtn.classList.add('bg-emerald-600');
+        copyBtn.classList.remove('bg-amber-500', 'text-slate-950');
+      }, 2000);
+    });
+
+    previewBtn.addEventListener('click', () => {
+      if (!currentGiftData) return;
+      openReceiverMode(currentGiftData);
+    });
+
+    /* ============================================================
+       LÓGICA DEL MODO RECEPTOR / APERTURA
+       ============================================================ */
+    function openReceiverMode(data) {
+      currentGiftData = data;
+      isBoxOpened = false;
+      tapCount = 0;
+      stopMelody();
+      applyBodyTheme(data.t || 'night');
+
+      // Mostrar vista receptor
+      creatorView.classList.add('hidden');
+      receiverView.classList.remove('hidden');
+      receiverView.classList.add('flex');
+
+      // Aplicar tema de color a la caja
+      giftBox.classList.remove('theme-red', 'theme-green', 'theme-blue', 'theme-gold', 'opened', 'shaking', 'shaking-light', 'shaking-hard');
+      giftBox.classList.add(`theme-${data.c || 'red'}`);
+
+      // Textos de encabezado
+      if (data.r) {
+        receiverSubtitle.textContent = `✦ Un regalo especial para ${data.r} ✦`;
+        noteReceiver.classList.remove('hidden');
+        noteReceiverName.textContent = data.r;
+      } else {
+        receiverSubtitle.textContent = '✦ Tenés un regalo especial ✦';
+        noteReceiver.classList.add('hidden');
+      }
+
+      // Foto Polaroid si existe
+      if (data.p) {
+        notePhotoImg.src = data.p;
+        notePhotoWrapper.classList.remove('hidden');
+      } else {
+        notePhotoImg.src = '';
+        notePhotoWrapper.classList.add('hidden');
+      }
+
+      // Botón de música en la tarjeta abierta
+      if (data.mu && data.mu !== 'none') {
+        noteMusicBtn.classList.remove('hidden');
+      } else {
+        noteMusicBtn.classList.add('hidden');
+      }
+
+      receiverHeading.textContent = '¡Feliz Navidad!';
+      noteMessage.textContent = data.m;
+      noteSenderName.textContent = data.s;
+
+      // Reset visual
+      tapInstruction.textContent = '👆 Toca la caja para abrir tu regalo';
+      noteCard.classList.remove('visible');
+      receiverActions.classList.add('hidden');
+      receiverActions.classList.remove('flex');
+      tapInstruction.classList.remove('hidden');
+    }
+
+    function openCreatorMode() {
+      stopMelody();
+      applyBodyTheme(selectedTheme);
+      // Limpiar hash sin recargar
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.href.split('#')[0]);
+      }
+      receiverView.classList.add('hidden');
+      receiverView.classList.remove('flex');
+      creatorView.classList.remove('hidden');
+      noteCard.classList.remove('visible');
+      isBoxOpened = false;
+      tapCount = 0;
+    }
+
+    function triggerOpenBox() {
+      if (isBoxOpened) return;
+      tapCount++;
+
+      // Toque 1: sacudida suave + chispas doradas
+      if (tapCount === 1) {
+        giftBox.classList.remove('shaking-light', 'shaking-hard');
+        void giftBox.offsetWidth; // reinicia animación CSS
+        giftBox.classList.add('shaking-light');
+        tapInstruction.textContent = '¡Casi se abre! Tocá de nuevo ✨';
+        launchSparks(22);
+        return;
+      }
+
+      // Toque 2: sacudida fuerte + más chispas doradas
+      if (tapCount === 2) {
+        giftBox.classList.remove('shaking-light', 'shaking-hard');
+        void giftBox.offsetWidth;
+        giftBox.classList.add('shaking-hard');
+        tapInstruction.textContent = '¡Una vez más! 🎁';
+        launchSparks(45);
+        return;
+      }
+
+      // Toque 3: ¡Se abre la caja!
+      isBoxOpened = true;
+      giftBox.classList.remove('shaking-light', 'shaking-hard');
+      giftBox.classList.add('shaking');
+      tapInstruction.classList.add('hidden');
+
+      setTimeout(() => {
+        giftBox.classList.remove('shaking');
+        giftBox.classList.add('opened');
+
+        // Confeti y sonido / melodía navideña
+        launchConfetti();
+        if (currentGiftData && currentGiftData.mu && currentGiftData.mu !== 'none') {
+          playMusicBoxMelody(currentGiftData.mu);
+        } else {
+          playChime();
+        }
+
+        // Mostrar la nota
+        setTimeout(() => {
+          noteCard.classList.add('visible');
+          receiverActions.classList.remove('hidden');
+          receiverActions.classList.add('flex');
+        }, 240);
+      }, 420);
+    }
+
+    giftBox.addEventListener('click', triggerOpenBox);
+    giftBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerOpenBox();
+      }
+    });
+
+    replayBtn.addEventListener('click', () => {
+      if (currentGiftData) {
+        openReceiverMode(currentGiftData);
+      }
+    });
+
+    createOwnBtn.addEventListener('click', openCreatorMode);
+
+    /* ============================================================
+       GUARDAR RECUERDO (Descargar postal PNG con Canvas)
+       ============================================================ */
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const paragraphs = text.split('\n');
+      let currentY = y;
+      paragraphs.forEach(paragraph => {
+        const words = paragraph.split(' ');
+        let line = '';
+        for (let i = 0; i < words.length; i++) {
+          const testLine = line + words[i] + ' ';
+          const metrics = ctx.measureText(testLine);
+          if (metrics.width > maxWidth && i > 0) {
+            ctx.fillText(line.trim(), x, currentY);
+            line = words[i] + ' ';
+            currentY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line.trim(), x, currentY);
+        currentY += lineHeight;
+      });
+      return currentY;
+    }
+
+    async function downloadPostcard() {
+      if (!currentGiftData) return;
+      showToast('Generando imagen...');
+
+      const canvas = document.createElement('canvas');
+      const W = 900;
+      const H = currentGiftData.p ? 1280 : 980;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Fondo según el tema elegido
+      const grad = ctx.createRadialGradient(W / 2, 160, 40, W / 2, H / 2, H * 0.85);
+      if (currentGiftData.t === 'fireplace') {
+        grad.addColorStop(0, '#5c2020');
+        grad.addColorStop(0.55, '#2d1111');
+        grad.addColorStop(1, '#160707');
+      } else if (currentGiftData.t === 'gold') {
+        grad.addColorStop(0, '#362e14');
+        grad.addColorStop(0.55, '#17140d');
+        grad.addColorStop(1, '#0a0906');
+      } else {
+        grad.addColorStop(0, '#1b3142');
+        grad.addColorStop(0.55, '#0d1b26');
+        grad.addColorStop(1, '#070f16');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Marco interior tipo pergamino
+      const pad = 64;
+      const cardX = pad;
+      const cardY = 120;
+      const cardW = W - pad * 2;
+      const cardH = H - 220;
+
+      ctx.fillStyle = '#fef6e4';
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, 28);
+      ctx.fill();
+
+      ctx.strokeStyle = '#d4a959';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(212, 169, 89, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(cardX + 16, cardY + 16, cardW - 32, cardH - 32, 18);
+      ctx.stroke();
+
+      // Título superior
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 42px "Playfair Display", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✦ ¡Feliz Navidad! ✦', W / 2, 76);
+
+      // Destinatario
+      let cursorY = cardY + 86;
+      if (currentGiftData.r) {
+        ctx.fillStyle = '#78350f';
+        ctx.font = 'italic 30px "Playfair Display", Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Para: ${currentGiftData.r}`, cardX + 58, cursorY);
+        cursorY += 54;
+      }
+
+      // Foto Polaroid si existe
+      if (currentGiftData.p) {
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const i = new Image();
+            i.crossOrigin = 'anonymous';
+            i.onload = () => resolve(i);
+            i.onerror = reject;
+            i.src = currentGiftData.p;
+          });
+          const frameW = 360;
+          const aspect = img.height / img.width;
+          const drawH = Math.min(280, Math.round((frameW - 24) * aspect));
+          const frameH = drawH + 46;
+          const fx = (W - frameW) / 2;
+          const fy = cursorY;
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(44, 30, 22, 0.25)';
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 8;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(fx, fy, frameW, frameH);
+          ctx.restore();
+
+          ctx.drawImage(img, fx + 12, fy + 12, frameW - 24, drawH);
+          cursorY += frameH + 46;
+        } catch (e) {
+          // Si CORS bloquea la imagen externa, continuamos sin interrumpir la descarga
+        }
+      }
+
+      // Mensaje principal
+      ctx.fillStyle = '#2c1e16';
+      ctx.font = '28px Inter, Arial, sans-serif';
+      ctx.textAlign = 'left';
+      cursorY = wrapCanvasText(ctx, currentGiftData.m, cardX + 58, cursorY, cardW - 116, 44);
+
+      // Firma
+      const sigY = cardY + cardH - 72;
+      ctx.strokeStyle = 'rgba(120, 53, 15, 0.2)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cardX + 58, sigY - 58);
+      ctx.lineTo(cardX + cardW - 58, sigY - 58);
+      ctx.stroke();
+
+      ctx.fillStyle = '#92400e';
+      ctx.font = '18px Inter, Arial, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('CON CARIÑO,', cardX + cardW - 58, sigY - 26);
+
+      ctx.fillStyle = '#991b1b';
+      ctx.font = 'bold 42px "Playfair Display", Georgia, serif';
+      ctx.fillText(currentGiftData.s, cardX + cardW - 58, sigY + 18);
+
+      // Marca de agua exacta en la esquina inferior derecha
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.font = '18px Inter, Arial, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('creada por Leonel Calivar- sigmapapu777gog', W - 26, H - 24);
+
+      // Descargar PNG
+      const link = document.createElement('a');
+      link.download = `caja-navidena-${(currentGiftData.s || 'regalo').toLowerCase().replace(/\s+/g, '-')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('💾 ¡Recuerdo guardado!');
+    }
+
+    saveImageBtn.addEventListener('click', downloadPostcard);
+
+    /* ============================================================
+       ESTRELLAS DE FONDO
+       ============================================================ */
+    function createStars() {
+      const container = document.getElementById('stars-layer');
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2.5 + 1;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 65}%`;
+        star.style.setProperty('--duration', `${2 + Math.random() * 4}s`);
+        star.style.animationDelay = `${Math.random() * 4}s`;
+        container.appendChild(star);
+      }
+    }
+
+    /* ============================================================
+       NIEVE CAYENDO (Canvas)
+       ============================================================ */
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      snowflakes = [];
+      const count = Math.min(85, Math.floor(window.innerWidth / 14));
+      for (let i = 0; i < count; i++) {
+        snowflakes.push({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 3 + 1,
+          speedY: Math.random() * 1.1 + 0.4,
+          speedX: (Math.random() - 0.5) * 0.5,
+          opacity: Math.random() * 0.65 + 0.25
+        });
+      }
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowflakes.forEach(f => {
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        snowCtx.fill();
+
+        f.y += f.speedY;
+        f.x += f.speedX + Math.sin(f.y * 0.01) * 0.25;
+
+        if (f.y > snowCanvas.height + 5) {
+          f.y = -5;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        if (f.x > snowCanvas.width + 5) f.x = -5;
+        if (f.x < -5) f.x = snowCanvas.width + 5;
+      });
+      requestAnimationFrame(animateSnow);
+    }
+
+    /* ============================================================
+       CONFETI FESTIVO (Canvas)
+       ============================================================ */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimating = false;
+
+    function launchSparks(amount = 24) {
+      const sparkColors = ['#fef08a', '#facc15', '#fbbf24', '#ffffff'];
+      const originX = window.innerWidth / 2;
+      const originY = window.innerHeight * 0.44;
+
+      for (let i = 0; i < amount; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = 2.5 + Math.random() * 5.5;
+        confettiParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity - 2.5,
+          size: 3 + Math.random() * 4,
+          color: sparkColors[Math.floor(Math.random() * sparkColors.length)],
+          rotation: 0,
+          rotSpeed: 0,
+          gravity: 0.1,
+          alpha: 1,
+          shape: 'circle'
+        });
+      }
+
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ['#facc15', '#ef4444', '#10b981', '#fef08a', '#ffffff', '#fb923c', '#3b82f6'];
+      const originX = window.innerWidth / 2;
+      const originY = window.innerHeight * 0.46;
+
+      for (let i = 0; i < 110; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = 4 + Math.random() * 9;
+        confettiParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity - 4.5,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          gravity: 0.22,
+          alpha: 1,
+          shape: Math.random() > 0.4 ? 'rect' : 'circle'
+        });
+      }
+
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter(p => p.alpha > 0.02);
+
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.98;
+        p.rotation += p.rotSpeed;
+        p.alpha -= 0.0085;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.globalAlpha = Math.max(0, p.alpha);
+        confettiCtx.fillStyle = p.color;
+
+        if (p.shape === 'rect') {
+          confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+        } else {
+          confettiCtx.beginPath();
+          confettiCtx.arc(0, 0, p.size / 2.2, 0, Math.PI * 2);
+          confettiCtx.fill();
+        }
+        confettiCtx.restore();
+      });
+
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimating = false;
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* ============================================================
+       INICIALIZACIÓN Y DETECCIÓN DEL HASH #gift=
+       ============================================================ */
+    function checkUrlHash() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#gift=')) {
+        const encoded = hash.slice(6);
+        const data = decodeGiftData(encoded);
+        if (data) {
+          openReceiverMode(data);
+          return;
+        }
+      }
+      openCreatorMode();
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    window.addEventListener('hashchange', checkUrlHash);
+
+    window.onload = () => {
+      try { createStars(); } catch (e) { console.error(e); }
+      try { resizeCanvases(); } catch (e) { console.error(e); }
+      try { initSnow(); animateSnow(); } catch (e) { console.error(e); }
+      try { checkUrlHash(); } catch (e) { console.error(e); }
+    };
+
+    // Registrar Service Worker para funcionamiento como app instalable (PWA)
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
