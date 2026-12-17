@@ -1,0 +1,20 @@
+{
+  "name": "Caja Navideña — Un regalo especial",
+  "short_name": "Caja Navideña",
+  "description": "Creá y compartí cajas navideñas con mensaje, foto Polaroid y melodía mágica.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d1b26",
+  "theme_color": "#0d1b26",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
