@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caja Navideña — Un regalo especial para vos</title>
+  <meta name="theme-color" content="#0d1b26" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Caja Navideña" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Great Vibes / Playfair Display / Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* Configuración base y fuentes */
+    :root {
+      --font-script: 'Great Vibes', cursive;
+      --font-serif: 'Playfair Display', serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: radial-gradient(ellipse at top, #1b3142 0%, #0d1b26 55%, #070f16 100%);
+      color: #f8fafc;
+      transition: background 0.6s ease;
+    }
+
+    /* Temas de ambiente / fondo */
+    body.bg-night {
+      background: radial-gradient(ellipse at top, #1b3142 0%, #0d1b26 55%, #070f16 100%);
+    }
+    body.bg-fireplace {
+      background: radial-gradient(ellipse at top, #5c2020 0%, #2d1111 55%, #160707 100%);
+    }
+    body.bg-gold {
+      background: radial-gradient(ellipse at top, #362e14 0%, #17140d 55%, #0a0906 100%);
+    }
+
+    .font-script { font-family: var(--font-script); }
+    .font-serif-festive { font-family: var(--font-serif); }
+
+    /* Canvas de nieve y confeti */
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 1; }
+    #confetti-canvas { z-index: 40; }
+
+    /* Estrellas titilando en el fondo */
+    .star {
+      position: fixed;
+      background: #fff9db;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      animation: twinkle var(--duration, 3s) ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Tarjeta de cristal (Glassmorphism) para el modo creador */
+    .glass-card {
+      background: rgba(15, 29, 41, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 223, 148, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* ========================================
+       ESTILOS 3D DE LA CAJA DE REGALO
+       ======================================== */
+    .gift-stage {
+      perspective: 1200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .gift-box-wrapper {
+      position: relative;
+      width: 210px;
+      height: 200px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      animation: floatBox 3.4s ease-in-out infinite;
+      transition: transform 0.25s ease;
+    }
+
+    .gift-box-wrapper:hover {
+      transform: scale(1.04);
+    }
+
+    .gift-box-wrapper.shaking {
+      animation: shakeBox 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .gift-box-wrapper.shaking-light {
+      animation: shakeLight 0.4s ease both;
+    }
+
+    .gift-box-wrapper.shaking-hard {
+      animation: shakeHard 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .gift-box-wrapper.opened {
+      animation: none;
+      cursor: default;
+    }
+
+    @keyframes floatBox {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes shakeLight {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-4deg) scale(1.03); }
+      50% { transform: rotate(4deg) scale(1.04); }
+      75% { transform: rotate(-2deg) scale(1.02); }
+    }
+
+    @keyframes shakeHard {
+      0% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-9deg) scale(1.07); }
+      30% { transform: rotate(9deg) scale(1.09); }
+      45% { transform: rotate(-8deg) scale(1.08); }
+      60% { transform: rotate(8deg) scale(1.09); }
+      75% { transform: rotate(-5deg) scale(1.05); }
+      90% { transform: rotate(4deg) scale(1.02); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    @keyframes shakeBox {
+      0% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-6deg) scale(1.04); }
+      30% { transform: rotate(6deg) scale(1.06); }
+      45% { transform: rotate(-5deg) scale(1.05); }
+      60% { transform: rotate(5deg) scale(1.06); }
+      75% { transform: rotate(-3deg) scale(1.03); }
+      90% { transform: rotate(2deg) scale(1.01); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    /* Resplandor detrás de la caja */
+    .box-glow {
+      position: absolute;
+      inset: -30px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow-color, rgba(251, 191, 36, 0.38)) 0%, rgba(251, 191, 36, 0) 70%);
+      filter: blur(12px);
+      z-index: -1;
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    /* Cuerpo de la caja */
+    .box-body {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 184px;
+      height: 142px;
+      border-radius: 8px 8px 14px 14px;
+      background: linear-gradient(135deg, var(--box-light) 0%, var(--box-main) 50%, var(--box-dark) 100%);
+      box-shadow:
+        0 24px 40px rgba(0, 0, 0, 0.55),
+        inset -14px 0 24px rgba(0, 0, 0, 0.25),
+        inset 10px 0 18px rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    /* Sombra interior superior cuando se abre */
+    .box-body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.35), transparent);
+      z-index: 2;
+    }
+
+    /* Cinta vertical en el cuerpo */
+    .ribbon-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      background: linear-gradient(90deg, var(--ribbon-dark) 0%, var(--ribbon-light) 35%, var(--ribbon-main) 70%, var(--ribbon-dark) 100%);
+      box-shadow: 0 0 10px rgba(0,0,0,0.22);
+    }
+
+    /* Cinta horizontal decorativa */
+    .ribbon-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 52%;
+      transform: translateY(-50%);
+      height: 26px;
+      background: linear-gradient(180deg, var(--ribbon-dark) 0%, var(--ribbon-light) 40%, var(--ribbon-main) 75%, var(--ribbon-dark) 100%);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+    }
+
+    /* Tapa de la caja */
+    .box-lid {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 204px;
+      height: 44px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--box-light) 0%, var(--box-main) 55%, var(--box-dark) 100%);
+      box-shadow:
+        0 10px 18px rgba(0, 0, 0, 0.35),
+        inset 0 2px 4px rgba(255, 255, 255, 0.25),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.2);
+      z-index: 5;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+
+    .box-lid-ribbon {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      background: linear-gradient(90deg, var(--ribbon-dark) 0%, var(--ribbon-light) 35%, var(--ribbon-main) 70%, var(--ribbon-dark) 100%);
+    }
+
+    /* Animación al abrir la tapa */
+    .gift-box-wrapper.opened .box-lid {
+      transform: translateX(-50%) translateY(-190px) rotate(-28deg) scale(0.85);
+      opacity: 0;
+    }
+
+    .gift-box-wrapper.opened .box-body {
+      opacity: 0.35;
+      transform: translateX(-50%) scale(0.92) translateY(16px);
+      transition: all 0.7s ease;
+    }
+
+    /* Moño / Lazo superior */
+    .box-bow {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 40px;
+      z-index: 6;
+    }
+
+    .bow-loop {
+      position: absolute;
+      bottom: 2px;
+      width: 50px;
+      height: 36px;
+      border: 9px solid var(--ribbon-main);
+      border-radius: 50% 50% 10% 50%;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.25), 0 4px 10px rgba(0,0,0,0.25);
+    }
+
+    .bow-loop.left {
+      left: 4px;
+      transform: rotate(-18deg);
+      border-color: var(--ribbon-light) var(--ribbon-main) var(--ribbon-dark) var(--ribbon-main);
+    }
+
+    .bow-loop.right {
+      right: 4px;
+      transform: scaleX(-1) rotate(-18deg);
+      border-color: var(--ribbon-light) var(--ribbon-main) var(--ribbon-dark) var(--ribbon-main);
+    }
+
+    .bow-knot {
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 22px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--ribbon-light), var(--ribbon-main), var(--ribbon-dark));
+      box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+    }
+
+    /* Temas de color para la caja */
+    .theme-red {
+      --box-light: #dc2626;
+      --box-main: #b91c1c;
+      --box-dark: #7f1d1d;
+      --ribbon-light: #fef08a;
+      --ribbon-main: #eab308;
+      --ribbon-dark: #a16207;
+      --glow-color: rgba(239, 68, 68, 0.45);
+    }
+    .theme-green {
+      --box-light: #10b981;
+      --box-main: #047857;
+      --box-dark: #064e3b;
+      --ribbon-light: #fef08a;
+      --ribbon-main: #f59e0b;
+      --ribbon-dark: #b45309;
+      --glow-color: rgba(16, 185, 129, 0.42);
+    }
+    .theme-blue {
+      --box-light: #3b82f6;
+      --box-main: #1d4ed8;
+      --box-dark: #1e3a8a;
+      --ribbon-light: #f1f5f9;
+      --ribbon-main: #cbd5e1;
+      --ribbon-dark: #64748b;
+      --glow-color: rgba(59, 130, 246, 0.45);
+    }
+    .theme-gold {
+      --box-light: #facc15;
+      --box-main: #ca8a04;
+      --box-dark: #854d0e;
+      --ribbon-light: #f87171;
+      --ribbon-main: #dc2626;
+      --ribbon-dark: #991b1b;
+      --glow-color: rgba(250, 204, 21, 0.45);
+    }
+
+    /* Tarjeta de pergamino / nota que sale de la caja */
+    .note-card {
+      background: linear-gradient(160deg, #fffdf7 0%, #fef5e2 65%, #f9ebd0 100%);
+      color: #2c1e16;
+      border: 2px solid #e6c68a;
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.6),
+        inset 0 0 0 6px rgba(255, 253, 247, 0.9),
+        inset 0 0 0 7px rgba(212, 169, 89, 0.4);
+      transform: translateY(40px) scale(0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .note-card.visible {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Botón de sonido flotante */
+    .audio-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 50;
+    }
+
+    /* Pulso suave en texto de invitación */
+    .tap-hint {
+      animation: softPulse 2s ease-in-out infinite;
+    }
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.75; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    /* Marco tipo Polaroid para la foto dentro de la nota */
+    .polaroid-frame {
+      background: #ffffff;
+      padding: 10px 10px 26px 10px;
+      border-radius: 6px;
+      box-shadow: 0 12px 28px rgba(44, 30, 22, 0.22), 0 2px 6px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(212, 169, 89, 0.35);
+      transform: rotate(-1.5deg);
+      transition: transform 0.3s ease;
+    }
+    .polaroid-frame:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+
+    /* Interruptor (toggle) festivo */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #f59e0b;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #d97706;
+    }
+
+    /* Estados activos / seleccionados para los botones de opciones */
+    .music-option,
+    .theme-option,
+    .color-option {
+      transition: all 0.2s ease;
+    }
+
+    .music-option.active,
+    .music-option.selected,
+    .theme-option.active,
+    .theme-option.selected,
+    .color-option.active,
+    .color-option.selected {
+      border-color: #fbbf24 !important;
+      color: #ffffff !important;
+      transform: scale(1.03);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35), 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .music-option.active,
+    .music-option.selected {
+      background-color: rgba(245, 158, 11, 0.26) !important;
+    }
+
+    .theme-option[data-theme="night"].active,
+    .theme-option[data-theme="night"].selected {
+      background-color: rgba(12, 74, 110, 0.68) !important;
+    }
+    .theme-option[data-theme="fireplace"].active,
+    .theme-option[data-theme="fireplace"].selected {
+      background-color: rgba(127, 29, 29, 0.7) !important;
+    }
+    .theme-option[data-theme="gold"].active,
+    .theme-option[data-theme="gold"].selected {
+      background-color: rgba(120, 53, 15, 0.7) !important;
+    }
+
+    .color-option[data-color="red"].active,
+    .color-option[data-color="red"].selected {
+      background-color: rgba(127, 29, 29, 0.65) !important;
+    }
+    .color-option[data-color="green"].active,
+    .color-option[data-color="green"].selected {
+      background-color: rgba(6, 78, 59, 0.65) !important;
+    }
+    .color-option[data-color="blue"].active,
+    .color-option[data-color="blue"].selected {
+      background-color: rgba(30, 58, 138, 0.65) !important;
+    }
+    .color-option[data-color="gold"].active,
+    .color-option[data-color="gold"].selected {
+      background-color: rgba(120, 53, 15, 0.65) !important;
+    }
+
+    /* Marca de agua sutil en la esquina inferior derecha */
+    .watermark {
+      position: fixed;
+      bottom: 12px;
+      right: 14px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      z-index: 9999;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+  <!-- Estrellas de fondo (inyectadas por JS) -->
+  <div id="stars-layer"></div>
+
+  <!-- Canvas para la nieve -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Canvas para el confeti al abrir la caja -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Botón de sonido -->
+  <button
+    id="audio-toggle-btn"
+    type="button"
+    title="Activar / Desactivar sonido"
+    class="audio-toggle flex items-center gap-2 px-3 py-2 rounded-full bg-slate-900/60 border border-amber-200/30 text-amber-100 text-xs font-medium backdrop-blur-md hover:bg-slate-800/80 transition cursor-pointer"
+  >
+    <span id="audio-icon" class="text-sm">🔔</span>
+    <span id="audio-label" class="hidden sm:inline">Sonido: ON</span>
+  </button>
+
+  <!-- Contenedor principal -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-10 sm:py-12 w-full">
+
+    <!-- =====================================
+         MODO 1: CREADOR DE REGALO
+         ===================================== -->
+    <section id="creator-view" class="w-full max-w-lg mx-auto">
+      <div class="text-center mb-6">
+        <p class="text-amber-300/90 text-xs uppercase tracking-[0.25em] font-semibold mb-2">
+          ✦ Especial de Navidad ✦
+        </p>
+        <h1 class="font-script text-5xl sm:text-6xl text-amber-100 drop-shadow-[0_4px_12px_rgba(251,191,36,0.3)] leading-tight">
+          Caja Navideña
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-md mx-auto">
+          Escribí un mensaje especial, elegí el color de la caja y compartí el enlace mágico por WhatsApp.
+        </p>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <form id="gift-form" class="space-y-5">
+          <!-- De parte de -->
+          <div>
+            <label for="sender-input" class="block text-amber-200 text-sm font-medium mb-1.5">
+              De parte de: <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="sender-input"
+              type="text"
+              required
+              maxlength="60"
+              placeholder="Ej: Lucas, Tu familia, Santa..."
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-amber-200/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400/70 transition"
+            />
+          </div>
+
+          <!-- Para (opcional) -->
+          <div>
+            <label for="receiver-input" class="block text-amber-200 text-sm font-medium mb-1.5">
+              Para: <span class="text-slate-400 font-normal text-xs">(opcional)</span>
+            </label>
+            <input
+              id="receiver-input"
+              type="text"
+              maxlength="60"
+              placeholder="Ej: Sofi, Mamá, Mi mejor amigo..."
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-amber-200/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400/70 transition"
+            />
+          </div>
+
+          <!-- Mensaje especial -->
+          <div>
+            <label for="message-input" class="block text-amber-200 text-sm font-medium mb-1.5">
+              Tu mensaje especial: <span class="text-rose-400">*</span>
+            </label>
+            <textarea
+              id="message-input"
+              required
+              rows="4"
+              maxlength="600"
+              placeholder="¡Feliz Navidad! Gracias por compartir tantos momentos lindos este año..."
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-amber-200/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400/70 transition resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Opción para agregar foto o imagen -->
+          <div class="p-4 rounded-2xl bg-slate-900/50 border border-amber-200/15 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-amber-200 text-sm font-medium flex items-center gap-1.5">
+                <span>📸</span> Foto o imagen <span class="text-slate-400 font-normal text-xs">(opcional)</span>
+              </span>
+              <div class="flex bg-slate-950/70 rounded-lg p-0.5 border border-amber-200/15 text-xs">
+                <button
+                  type="button"
+                  id="tab-upload-btn"
+                  onclick="window.selectPhotoTab('upload')"
+                  class="px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-200 font-medium transition cursor-pointer"
+                >
+                  Subir
+                </button>
+                <button
+                  type="button"
+                  id="tab-url-btn"
+                  onclick="window.selectPhotoTab('url')"
+                  class="px-2.5 py-1 rounded-md text-slate-400 hover:text-amber-100 font-medium transition cursor-pointer"
+                >
+                  Pegar enlace
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel: Subir desde el dispositivo -->
+            <div id="photo-upload-panel" class="sp
